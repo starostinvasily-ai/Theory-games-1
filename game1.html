@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Теория игр: Игра 1</title>
+<style>
+  body { font-family: -apple-system, Arial, sans-serif; background: #111; color: #eee;
+         max-width: 480px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; }
+  .card { background: #1d1d1d; border-radius: 12px; padding: 14px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; text-align: center; }
+  td, th { border: 1px solid #444; padding: 10px 4px; font-size: 14px; }
+  th { background: #262626; }
+  button { width: 100%; padding: 16px; margin: 6px 0; font-size: 18px; border: none;
+           border-radius: 10px; background: #c6f432; color: #111; font-weight: bold; }
+  button.sec { background: #333; color: #eee; font-size: 15px; }
+  .hl { background: #3a4a10; }
+  #result { display: none; }
+  .small { color: #aaa; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>Игра 1: Дилемма</h1>
+
+<div class="card">
+  <b>Игроки:</b> ты и компьютер.<br>
+  <b>Стратегии:</b> A («сотрудничать») или B («предать»).<br>
+  <b>Цель:</b> набрать как можно больше очков. Ходите одновременно.
+</div>
+
+<div class="card">
+  <b>Таблица выигрышей</b> (твои очки, очки компьютера)
+  <table id="tbl">
+    <tr><th></th><th>Комп: A</th><th>Комп: B</th></tr>
+    <tr><th>Ты: A</th><td id="AA">3, 3</td><td id="AB">0, 5</td></tr>
+    <tr><th>Ты: B</th><td id="BA">5, 0</td><td id="BB">1, 1</td></tr>
+  </table>
+</div>
+
+<div id="play">
+  <p>Твой ход:</p>
+  <button onclick="move('A')">A — сотрудничать</button>
+  <button onclick="move('B')">B — предать</button>
+</div>
+
+<div id="result" class="card">
+  <div id="outcome"></div>
+  <hr style="border-color:#333">
+  <div id="lesson"></div>
+  <button class="sec" onclick="reset()">Сыграть ещё раз</button>
+</div>
+
+<div class="card small" id="stats">Сыграно партий: 0</div>
+
+<script>
+const pay = { AA:[3,3], AB:[0,5], BA:[5,0], BB:[1,1] };
+let games = 0, myB = 0;
+
+function move(me) {
+  const comp = Math.random() < 0.5 ? 'A' : 'B';
+  const key = me + comp;
+  const [mine, theirs] = pay[key];
+  games++; if (me === 'B') myB++;
+
+  document.querySelectorAll('td').forEach(td => td.classList.remove('hl'));
+  document.getElementById(key).classList.add('hl');
+
+  document.getElementById('outcome').innerHTML =
+    `Ты выбрал <b>${me}</b>, компьютер выбрал <b>${comp}</b>.<br>` +
+    `Ты получил <b>${mine}</b>, компьютер <b>${theirs}</b>.`;
+
+  document.getElementById('lesson').innerHTML =
+    `<b>Разбор:</b><br>
+     • Если компьютер выбрал A: B даёт тебе 5, A даёт 3. B лучше.<br>
+     • Если компьютер выбрал B: B даёт тебе 1, A даёт 0. B лучше.<br>
+     • Значит, B лучше при <b>любом</b> ходе соперника. Это <b>доминирующая стратегия</b>, а A — доминируемая.<br>
+     • Но если оба выберут B, каждый получит по 1, хотя при A и A было бы по 3. Это и есть <b>дилемма заключённых</b>: выбирая лучшее для себя, оба получают меньше.`;
+
+  document.getElementById('play').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('stats').textContent =
+    `Сыграно партий: ${games}. Ты выбирал B: ${myB} раз(а).`;
+}
+
+function reset() {
+  document.querySelectorAll('td').forEach(td => td.classList.remove('hl'));
+  document.getElementById('play').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+}
+</script>
+</body>
+</html>
